@@ -40,3 +40,13 @@ jobs:
             ghcr.io/marcelymachadoenzo-design/semrecusa-gateway:v1.0.0-rc.53-semrecusa.1
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # The VPS pulls the image anonymously (no registry credentials in Dokploy),
+      # so the package must be public. The image only contains AGPL gateway code
+      # and the Sem Recusa frontend assets — no secrets. Approved by the operator.
+      - name: Make GHCR package public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method PATCH /user/packages/container/semrecusa-gateway \
+            -f visibility=public -H "X-GitHub-Api-Version: 2022-11-28"
